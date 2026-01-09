@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Favorite Products - Flower Shop</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  
+  <style>
+    body {
+      padding: 20px;
+      background: #fafafa;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #e91e63;
+      font-weight: 700;
+      text-align: center;
+    }
+    .box-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+    .box {
+      width: 220px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      padding: 10px;
+      position: relative;
+    }
+    .box img {
+      width: 100%;
+      border-radius: 6px;
+    }
+    .box .content h3 {
+      font-size: 18px;
+      margin: 10px 0 5px;
+    }
+    .box .price {
+      font-weight: bold;
+      color: #333;
+    }
+    .remove-fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #e91e63;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .remove-fav-btn:hover {
+      background: #c2185b;
+    }
+    .empty-message {
+      text-align: center;
+      font-size: 20px;
+      color: #999;
+      margin-top: 100px;
+    }
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 20px;
+      background: #e91e63;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-btn:hover {
+      background: #c2185b;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Shop</a>
+  
+  <h1>Your Favorite Products</h1>
+  <div class="box-container" id="favorites-container"></div>
+  <div class="empty-message" id="empty-msg" style="display:none;">You have no favorite products yet.</div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const favoritesContainer = document.getElementById("favorites-container");
+      const emptyMsg = document.getElementById("empty-msg");
+
+      // All products data (basic info to render)
+      const allProducts = [
+        { name: "light color Roses", price: "$12.99", oldPrice: "$22.92", img: "img/img 24.jpg" },
+        { name: "Rose Bouquet", price: "$12.99", oldPrice: "$15", img: "img/img 17.jpg" },
+        { name: "Yellow Roses", price: "$16.89", oldPrice: "$22.00", img: "img/img 25.jpg" },
+        { name: "Double Color Rose", price: "$10.99", oldPrice: "$18.89", img: "img/img 21.jpg" },
+        { name: "Red Rose", price: "$12.99", oldPrice: "$15.00", img: "img/img 22.jpg" },
+        { name: "Mixed Color Rose", price: "$10.12", oldPrice: "$18.0", img: "img/img 23.jpg" },
+        { name: "Black Rose", price: "$20.99", oldPrice: "$25.99", img: "img/img 16.jpg" },
+        { name: "Flower", price: "$19.99", oldPrice: "$22.45", img: "img/img 26.jpg" },
+        { name: "Colorful Rose", price: "$15.99", oldPrice: "$18.55", img: "img/img 15.jpg" }
+      ];
+
+      let favorites = JSON.parse(localStorage.getItem("flowerFavorites")) || [];
+
+      function renderFavorites() {
+        favoritesContainer.innerHTML = "";
+        if (favorites.length === 0) {
+          emptyMsg.style.display = "block";
+          return;
+        } else {
+          emptyMsg.style.display = "none";
+        }
+
+        favorites.forEach(favName => {
+          const product = allProducts.find(p => p.name === favName);
+          if (product) {
+            const box = document.createElement("div");
+            box.className = "box";
+
+            box.innerHTML = `
+              <img src="${product.img}" alt="${product.name}" />
+              <div class="content">
+                <h3>${product.name}</h3>
+                <div class="price">${product.price} <span>${product.oldPrice}</span></div>
+              </div>
+              <button class="remove-fav-btn">Remove</button>
+            `;
+
+            box.querySelector(".remove-fav-btn").addEventListener("click", () => {
+              favorites = favorites.filter(name => name !== favName);
+              localStorage.setItem("flowerFavorites", JSON.stringify(favorites));
+              renderFavorites();
+            });
+
+            favoritesContainer.appendChild(box);
+          }
+        });
+      }
+
+      renderFavorites();
+    });
+  </script>
+
+</body>
+</html>
